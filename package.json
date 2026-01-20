@@ -1,8 +1,9 @@
 {
-  "engines":{
+  "engines": {
     "node": "22.14.0"
   },
   "name": "ems",
+  "homepage": "https://Devinder18.github.io/EMS/",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -10,7 +11,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint . --ext js,jsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "predeploy": "npm run build",
+    "deploy": "gh-pages -d dist"
   },
   "dependencies": {
     "react": "^18.2.0",
