@@ -3,7 +3,7 @@ import { AuthContext } from '../../context/AuthProvider'
 
 const CreateTask = () => {
 
-    const [userData, setUserData] = useContext(AuthContext)
+    const [userData, updateUserDataAndStorage] = useContext(AuthContext)
 
     const [taskTitle, setTaskTitle] = useState('')
     const [taskDescription, setTaskDescription] = useState('')
@@ -11,30 +11,52 @@ const CreateTask = () => {
     const [asignTo, setAsignTo] = useState('')
     const [category, setCategory] = useState('')
 
-    const [newTask, setNewTask] = useState({})
-
     const submitHandler = (e) => {
         e.preventDefault()
 
-        setNewTask({ taskTitle, taskDescription, taskDate, category, active: false, newTask: true, failed: false, completed: false })
+        if (!asignTo) {
+            alert('Please select an employee to assign the task to.');
+            return;
+        }
 
-        const data = userData
+        const newTaskObject = { 
+            taskTitle, 
+            taskDescription, 
+            taskDate, 
+            category, 
+            active: false, 
+            newTask: true, 
+            failed: false, 
+            completed: false 
+        }
 
-        data.forEach(function (elem) {
-            if (asignTo == elem.firstName) {
-                elem.tasks.push(newTask)
-                elem.taskCounts.newTask = elem.taskCounts.newTask + 1
+        updateUserDataAndStorage(prevUserData => {
+            if (!prevUserData) {
+                return []; 
             }
+            
+            const newUserData = prevUserData.map(elem => {
+                if (asignTo === elem.firstName) { 
+                    return {
+                        ...elem,
+                        tasks: [...elem.tasks, newTaskObject], 
+                        taskCounts: {
+                            ...elem.taskCounts,
+                            newTask: elem.taskCounts.newTask + 1
+                        }
+                    };
+                }
+                return elem; 
+            });
+            
+            return newUserData;
         })
-        setUserData(data)
-        console.log(data);
 
         setTaskTitle('')
         setCategory('')
-        setAsignTo('')
+        setAsignTo('') 
         setTaskDate('')
         setTaskDescription('')
-
     }
 
     return (
@@ -66,12 +88,23 @@ const CreateTask = () => {
                     </div>
                     <div>
                         <h3 className='text-sm text-gray-300 mb-0.5'>Asign to</h3>
-                        <input
+                        <select
                             value={asignTo}
                             onChange={(e) => {
                                 setAsignTo(e.target.value)
                             }}
-                            className='text-sm py-1 px-2 w-4/5 rounded outline-none bg-transparent border-[1px] border-gray-400 mb-4' type="text" placeholder='employee name' />
+                            // APPLY text-black and bg-white to the select box
+                            className='text-sm py-1 px-2 w-4/5 rounded outline-none border-[1px] border-gray-400 mb-4 bg-white text-black' 
+                        >
+                            {/* The default option should also be visible */}
+                            <option value="" disabled className='text-black bg-white'>Select Employee</option>
+                            {/* FIX: Explicitly apply text-black and bg-white to each option */}
+                            {userData && userData.map((employee, idx) => (
+                                <option key={idx} value={employee.firstName} className='text-black bg-white'>
+                                    {employee.firstName}
+                                </option>
+                            ))}
+                        </select>
                     </div>
                     <div>
                         <h3 className='text-sm text-gray-300 mb-0.5'>Category</h3>

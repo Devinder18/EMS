@@ -1,4 +1,3 @@
-
 const employees = [
     {
         "id": 1,
@@ -210,12 +209,19 @@ const admin = [{
 }];
 
 export const setLocalStorage = ()=>{
-    localStorage.setItem('employees',JSON.stringify(employees))
-    localStorage.setItem('admin',JSON.stringify(admin))
+    if(localStorage.getItem('employees') === null){
+        localStorage.setItem('employees',JSON.stringify(employees))
+        localStorage.setItem('admin',JSON.stringify(admin))
+    }
 }
 export const getLocalStorage = ()=>{
     const employees = JSON.parse(localStorage.getItem('employees'))
     const admin = JSON.parse(localStorage.getItem('admin'))
 
     return {employees,admin}
+}
+
+// THIS IS THE MISSING EXPORT
+export const updateEmployeesLocalStorage = (newEmployeesData) => {
+    localStorage.setItem('employees', JSON.stringify(newEmployeesData));
 }
